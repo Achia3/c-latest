@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Checker</title>
+    <link rel="stylesheet" href="cssniaxel.css">
+</head>
+<body>
+ <!-- Loader -->
+    <div class="loader-container" id="loader">
+        <div class="book">
+            <div class="book__pg-shadow"></div>
+            <div class="book__pg"></div>
+            <div class="book__pg book__pg--2"></div>
+            <div class="book__pg book__pg--3"></div>
+            <div class="book__pg book__pg--4"></div>
+            <div class="book__pg book__pg--5"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1>Student Grade Checker</h1>
+        <input type="number" id="grade" placeholder="Enter your grade (0-100)" min="0" max="100" oninput="limitGrade(this)">
+        <button onclick="checkPass()">Check Pass/Fail</button>
+        <p id="result"></p>
+    </div>
+
+<script>
+        // Hide loader after 5 seconds
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hide');
+            }, 5000);
+        });
+
+        function limitGrade(input) {
+            if (input.value === "") return;
+            let value = parseFloat(input.value);
+            if (value > 100) input.value = 100;
+            if (value < 0) input.value = 0;
+        }
+
+        function checkPass() {
+            const gradeInput = document.getElementById('grade');
+            let grade = parseFloat(gradeInput.value);
+            const result = document.getElementById('result');
+
+            if (isNaN(grade)) {
+                result.textContent = "Please enter a valid number!";
+                result.style.color = "#ef4444";
+                return;
+            }
+
+            fetch(`/cgi-bin/backend.cgi?grade=${grade}`)
+                .then(response => response.text())
+                .then(data => {
+                    if (data.includes("Error")) {
+                        result.textContent = data;
+                        result.style.color = "#ef4444";
+                    } else if (data.includes("Passed")) {
+                        result.textContent = "Congratulations! You Passed 🎉";
+                        result.style.color = "#10b981";
+                    } else {
+                        result.textContent = "Sorry, You Failed ❌";
+                        result.style.color = "#ef4444";
+                    }
+                })
+                .catch(error => {
+                    result.textContent = "Error connecting to server";
+                    result.style.color = "#ef4444";
+                });
+        }
+    </script>
+</body> 
+</html>
